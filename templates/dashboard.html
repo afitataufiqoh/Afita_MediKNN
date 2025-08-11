@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <meta name="description" content="" />
+  <meta name="author" content="" />
+
+  <title>MedikNN | Dashboard</title>
+
+  <!-- Custom fonts for this template -->
+  <link href="{{ url_for('static', filename='dashboard/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet"
+    type="text/css" />
+  <link
+    href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+    rel="stylesheet" />
+
+  <!-- Custom styles for this template -->
+  <link href="{{ url_for('static', filename='dashboard/css/sb-admin-2.min.css') }}" rel="stylesheet" />
+
+  <!-- Custom styles for this page -->
+  <link href="{{ url_for('static', filename='dashboard/vendor/datatables/dataTables.bootstrap4.min.css') }}"
+    rel="stylesheet" />
+  <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"
+    integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+    integrity="sha512-vKMx8UnXk60zUwyUnUPM3HbQo8QfmNx7+ltw8Pm5zLusl1XIfwcxo8DbWCqMGKaWeNxWA8yrx5v3SaVpMvR3CA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+
+<body id="page-top">
+  <script>
+    toastr.options = {
+      closeButton: false,
+      debug: false,
+      newestOnTop: false,
+      progressBar: false,
+      positionClass: "toast-top-right",
+      preventDuplicates: false,
+      onclick: null,
+      showDuration: "300",
+      hideDuration: "1000",
+      timeOut: "1000",
+      extendedTimeOut: "1000",
+      showEasing: "swing",
+      hideEasing: "linear",
+      showMethod: "fadeIn",
+      hideMethod: "fadeOut",
+    };
+  </script>
+  {% if session.get('success') %}
+  <script>
+    toastr.success("Data Berhasil Ditambahkan", "");
+  </script>
+  {% endif %} {% if session.get('successlogin') %}
+  <script>
+    toastr.success("Berhasil Login Sebagai Admin", "");
+  </script>
+  {% endif %} {% if session.get('successloginuser') %}
+  <script>
+    toastr.success("Berhasil Login Sebagai Mahasiswa", "");
+  </script>
+  {% endif %} {% if session.get('successedit') %}
+  <script>
+    toastr.success("Data Berhasil Diedit", "");
+  </script>
+  {% endif %} {% if session.get('successeditgambar') %}
+  <script>
+    toastr.success("Data Berhasil Diedit", "");
+  </script>
+  {% endif %} {% if session.get('successhapus') %}
+  <script>
+    toastr.success("Data Berhasil Dihapus", "");
+  </script>
+  {% endif %} {% if errors %}
+  <script>
+    toastr.error("Gagal Ditambahkan", "");
+  </script>
+  {% endif %}
+
+  <div id="wrapper">
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content">
+        <nav class="navbar navbar-expand navbar-light topbar mb-4 static-top shadow" style="background-color: #FFF8B6;">
+          <form class="form-inline">
+            <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+              <i class="fa fa-bars"></i>
+            </button>
+          </form>
+          <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+              <span class="nav-link " style="color: black;">Hai, {{ session['user_name'] }}</span>
+            </li>
+            <div class="topbar-divider d-none d-sm-block"></div>
+            <li class="nav-item dropdown no-arrow">
+              <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown"
+                aria-haspopup="true" aria-expanded="false">
+                <span class="mr-2 d-none d-lg-inline text-gray-600 font-weight-bold">MEDIKNN</span>
+                <img class="img-profile rounded-circle"
+                  src="{{ url_for('static', filename='dashboard/login/logo_dark.png') }}" />
+              </a>
+              <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                <a class="dropdown-item" href="{{ url_for('logout') }}">
+                  <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                  Logout
+                </a>
+              </div>
+            </li>
+          </ul>
+        </nav>
+        <div class="container-fluid">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between">
+              <div class="mt-1">
+                <h6 class="m-0 font-weight-bold text-secondary">
+                  Hasil Klasifikasi
+                </h6>
+              </div>
+              <div>
+                <button class="btn btn-sm" data-toggle="modal" data-target="#modalTambah"
+                  style="background-color: #121212; color: white">
+                  Tambah
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th>Nama Pasien</th>
+                      <th>No RM</th>
+                      <th>Umur</th>
+                      <th>Jenis Kelamin</th>
+                      <th>Tanggal Pemeriksaan</th>
+                      <th>Gejala Klinis</th>
+                      <th>Klasifikasi</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in data %}
+                    <tr>
+                      <td>{{ loop.index }}</td>
+                      <td>{{ item.nama_pasien }}</td>
+                      <td>{{ item.no_rm }}</td>
+                      <td>{{ item.umur }}</td>
+                      <td>{{ item.jenis_kelamin }}</td>
+                      <td>{{ item.tanggal_pemeriksaan }}</td>
+                      <td>{{ item.gejala_klinis }}</td>
+                      <td>{{ item.klasifikasi }}</td>
+                      <td>
+                        <div class="btn-group">
+                          <a href="#" class="btn btn-sm btn-warning" data-toggle="modal"
+                            data-target="#modalEdit{{ item.id }}">
+                            Edit
+                          </a>
+
+                          <a href="{{ url_for('hapus_pasien', id=item.id) }}" class="btn btn-sm btn-danger"
+                            onclick="return confirm('Yakin ingin menghapus?')">Hapus</a>
+                          <a href="{{ url_for('cetak_pasien', id=item.id) }}" class="btn btn-sm btn-primary"
+                            target="_blank">Cetak</a>
+                        </div>
+                      </td>
+                    </tr>
+
+                    <!-- Modal Edit untuk setiap pasien -->
+                    <div class="modal fade" id="modalEdit{{ item.id }}" tabindex="-1" role="dialog"
+                      aria-labelledby="modalEditLabel{{ item.id }}" aria-hidden="true">
+                      <div class="modal-dialog" role="document">
+                        <form action="{{ url_for('edit_pasien', id=item.id) }}" method="POST">
+                          <div class="modal-content">
+                            <div class="modal-header">
+                              <h5 class="modal-title">Edit Data Pasien</h5>
+                              <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                            </div>
+                            <div class="modal-body">
+
+                              <div class="form-group">
+                                <label>Nama Pasien</label>
+                                <input type="text" name="nama_pasien" class="form-control"
+                                  value="{{ item.nama_pasien }}" required>
+                              </div>
+
+                              <div class="form-group">
+                                <label>No RM</label>
+                                <input type="text" name="no_rm" class="form-control" value="{{ item.no_rm }}"
+                                  maxlength="6" required>
+                              </div>
+
+                              <div class="form-group">
+                                <label>Tanggal Lahir</label>
+                                <input type="date" name="tanggal_lahir" class="form-control"
+                                  value="{{ item.tanggal_lahir }}">
+                              </div>
+
+                              <div class="form-group">
+                                <label>Umur</label>
+                                <input type="text" name="umur" class="form-control" value="{{ item.umur }}" readonly>
+                              </div>
+
+                              <div class="form-group">
+                                <label>Jenis Kelamin</label>
+                                <select name="jenis_kelamin" class="form-control" required>
+                                  <option value="" disabled>Pilih Jenis Kelamin</option>
+                                  {% set jk = item.jenis_kelamin %}
+                                  <option value="Tidak diketahui" {% if jk=='Tidak diketahui' %}selected{% endif %}>0.
+                                    Tidak diketahui</option>
+                                  <option value="Laki-laki" {% if jk=='Laki-laki' %}selected{% endif %}>1. Laki-laki
+                                  </option>
+                                  <option value="Perempuan" {% if jk=='Perempuan' %}selected{% endif %}>2. Perempuan
+                                  </option>
+                                  <option value="Tidak dapat ditentukan" {% if jk=='Tidak dapat ditentukan' %}selected{%
+                                    endif %}>3. Tidak dapat ditentukan</option>
+                                  <option value="Tidak mengisi" {% if jk=='Tidak mengisi' %}selected{% endif %}>4. Tidak
+                                    mengisi</option>
+                                </select>
+                              </div>
+
+                              <div class="form-group">
+                                <label>Tanggal Pemeriksaan</label>
+                                <input type="date" name="tanggal_pemeriksaan" class="form-control"
+                                  value="{{ item.tanggal_pemeriksaan }}">
+                              </div>
+
+                              <div class="form-group">
+                                <label>Gejala Klinis</label>
+                                <div class="row">
+                                  {% set gejala = item.gejala_klinis.split(', ') if item.gejala_klinis else [] %}
+                                  {% for g in gejala_list %}
+                                  <div class="col-md-6 form-check ml-3">
+                                    <input type="checkbox" name="gejala_klinis[]" value="{{ g }}" class="form-check-input" {% if g in gejala %}checked{% endif %}>
+                                    <label class="form-check-label">{{ g }}</label>
+                                  </div>
+                                  {% endfor %}
+                                </div>
+                              </div>
+
+                              <div class="form-group">
+                                <label>Tindak Lanjut</label>
+                                {% set tindak = item.tindak_lanjut.split(', ') if item.tindak_lanjut else [] %}
+                                <div class="form-check">
+                                  <input type="checkbox" name="tindak_lanjut[]" value="Rawat Inap"
+                                    class="form-check-input" {% if 'Rawat Inap' in tindak %}checked{% endif %}>
+                                  Rawat Inap
+                                </div>
+                                <div class="form-check">
+                                  <input type="checkbox" name="tindak_lanjut[]" value="Rawat Jalan"
+                                    class="form-check-input" {% if 'Rawat Jalan' in tindak %}checked{% endif %}>
+                                  Rawat Jalan
+                                </div>
+                                <div class="form-check d-flex align-items-center">
+                                  <input type="checkbox" name="tindak_lanjut[]" value="Rujuk"
+                                    class="form-check-input mr-2" {% if 'Rujuk' in tindak %}checked{% endif %}>
+                                  Rujuk Ke:
+                                  <input type="text" name="rujuk_ke" class="form-control ml-2" style="width: 200px;"
+                                    value="{{ item.rujuk_ke }}">
+                                </div>
+                              </div>
+
+                              <div class="form-group">
+                                <label>Riwayat Obat yang Pernah Dikonsumsi</label>
+                                {% set obat = item.riwayat_obat.split(', ') if item.riwayat_obat else [] %}
+                                <div class="form-check d-flex align-items-center">
+                                  <input type="checkbox" name="riwayat_obat[]" value="Antibiotika"
+                                    class="form-check-input mr-2" {% if 'Antibiotika' in obat %}checked{% endif %}>
+                                  Antibiotika:
+                                  <input type="text" name="obat_antibiotika" class="form-control ml-2"
+                                    value="{{ item.obat_antibiotika }}">
+                                </div>
+                                <div class="form-check d-flex align-items-center">
+                                  <input type="checkbox" name="riwayat_obat[]" value="Obat Lain"
+                                    class="form-check-input mr-2" {% if 'Obat Lain' in obat %}checked{% endif %}>
+                                  Obat Lain:
+                                  <input type="text" name="obat_lain" class="form-control ml-2"
+                                    value="{{ item.obat_lain }}">
+                                </div>
+                              </div>
+
+                            </div>
+                            <div class="modal-footer">
+                              <button type="submit" class="btn btn-primary">Simpan</button>
+                              <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                            </div>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+
+
+                    {% endfor %}
+                  </tbody>
+                </table>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sticky-footer bg-white">
+        <div class="container my-auto">
+          <div class="copyright text-center my-auto">
+            <span>Copyright &copy; Medikkn</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <a class="scroll-to-top rounded" href="#page-top">
+    <i class="fas fa-angle-up"></i>
+  </a>
+
+  <!-- Modal Tambah (Tampilan Saja) -->
+  <div class="modal fade" id="modalTambah" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <form action="/klasifikasi" method="post">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalLabel">Deteksi Penyakit ISPA</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">X</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form action="/klasifikasi" method="POST" onsubmit="return validateTindakLanjut()">
+              <div class="row">
+                <div class="form-group col-md-9">
+                  <label>Nama Pasien</label>
+                  <input type="text" name="nama_pasien" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                  <label>No RM</label>
+                  <input type="text" name="no_rm" class="form-control" maxlength="6" required />
+                </div>
+              </div>
+              <div class="row">
+                <div class="form-group col-md-6">
+                  <label>Tanggal Lahir</label>
+                  <input type="date" name="tanggal_lahir" class="form-control" id="tanggal_lahir" required />
+                </div>
+                <div class="form-group col-md-6">
+                  <label>Umur</label>
+                  <input type="text" name="umur" class="form-control" id="umur" readonly />
+                </div>
+              </div>
+
+              <script>
+                // Diambil Tgl Lahirmya
+                document.getElementById('tanggal_lahir').addEventListener('change', function () {
+                  // Tgl lahir Pasien
+                  const tglLahir = new Date(this.value);
+                  // Tgl Sekarang
+                  const today = new Date();
+                 // Ambil Tahun
+                  let umur = today.getFullYear() - tglLahir.getFullYear();
+                  // Bulan
+                  const m = today.getMonth() - tglLahir.getMonth();
+                  // Validasi
+                  if (m < 0 || (m === 0 && today.getDate() < tglLahir.getDate())) {
+                    umur--;
+                  }
+                  // value umur
+                  document.getElementById('umur').value = umur >= 0 ? umur : '';
+                });
+              </script>
+              <div class="row">
+                <div class="form-group col-md-6">
+                  <label>Jenis Kelamin</label>
+                  <select name="jenis_kelamin" class="form-control" required>
+                    <option value="" disabled selected>Pilih Jenis Kelamin</option>
+                    <option value="Tidak diketahui">0. Tidak diketahui</option>
+                    <option value="Laki-laki">1. Laki-laki</option>
+                    <option value="Perempuan">2. Perempuan</option>
+                    <option value="Tidak dapat ditentukan">3. Tidak dapat ditentukan</option>
+                    <option value="Tidak mengisi">4. Tidak mengisi</option>
+                  </select>
+                </div>
+                <div class="form-group col-md-6">
+                  <label>Tanggal Pemeriksaan</label>
+                  <input type="date" name="tanggal_pemeriksaan" class="form-control" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Gejala Klinis</label>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Batuk" class="form-check-input" />
+                      Batuk
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Hidung Tersumbat" class="form-check-input" />
+                      Hidung Tersumbat
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Sakit Tenggorokan" class="form-check-input" />
+                      Sakit Tenggorokan
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Demam" class="form-check-input" />
+                      Demam
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Sesak Nafas" class="form-check-input" />
+                      Sesak Nafas
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Pilek" class="form-check-input" />
+                      Pilek
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Sakit Kepala" class="form-check-input" />
+                      Sakit Kepala
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Suara Serak" class="form-check-input" />
+                      Suara Serak
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Nafsu Makan Menurun"
+                        class="form-check-input" />
+                      Nafsu Makan Menurun
+                    </div>
+                    <div class="form-check">
+                      <input type="checkbox" name="gejala_klinis" value="Mual/Muntah" class="form-check-input" />
+                      Mual/Muntah
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tindak Lanjut</label>
+                <div class="form-check">
+                  <input type="checkbox" name="tindak_lanjut" value="Rawat Inap" class="form-check-input" />
+                  Rawat Inap
+                </div>
+                <div class="form-check">
+                  <input type="checkbox" name="tindak_lanjut" value="Rawat Jalan" class="form-check-input" />
+                  Rawat Jalan
+                </div>
+                <div class="form-check d-flex align-items-center">
+                  <input type="checkbox" name="tindak_lanjut" value="Rujuk" class="form-check-input mr-2"
+                    id="rujukCheck" />
+                  Rujuk Ke:
+                  <input type="text" name="rujuk_ke" class="form-control ml-3" style="width: 200px;" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Riwayat Obat yang Pernah Dikonsumsi</label>
+                <div class="form-check d-flex align-items-center">
+                  <input type="checkbox" name="riwayat_obat" value="Antibiotika" class="form-check-input mr-2" />
+                  Antibiotika:
+                  <input type="text" name="obat_antibiotika" class="form-control ml-2" />
+                </div>
+                <div class="form-check d-flex align-items-center">
+                  <input type="checkbox" name="riwayat_obat" value="Obat Lain" class="form-check-input mr-2" />
+                  Obat Lain:
+                  <input type="text" name="obat_lain" class="form-control ml-2" />
+                </div>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                  Close
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  Diagnosa
+                </button>
+              </div>
+            </form>
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function validateTindakLanjut() {
+      const checkboxes = document.querySelectorAll('input[name="tindak_lanjut"]');
+      let isChecked = false;
+
+      checkboxes.forEach((cb) => {
+        if (cb.checked) {
+          isChecked = true;
+        }
+      });
+
+      if (!isChecked) {
+        alert("Minimal satu pilihan Tindak Lanjut harus dipilih!");
+        return false; // mencegah submit form
+      }
+
+      return true; // lanjut submit jika valid
+    }
+  </script>
+  <script>
+    function maxLengthCheck(input) {
+      if (input.value.length > 9) {
+        input.value = input.value.slice(0, 9);
+      }
+    }
+  </script>
+
+  <script src="{{ url_for('static', filename='dashboard/vendor/jquery/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard/vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard/js/sb-admin-2.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard/vendor/datatables/jquery.dataTables.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard/vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='dashboard/js/demo/datatables-demo.js') }}"></script>
+</body>
+
+</html>
